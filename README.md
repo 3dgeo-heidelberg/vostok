@@ -3,17 +3,17 @@ VOSTOK is a command-line tool to compute a detailed model of incoming solar radi
 
 ## General
 
-The program is written in C++ and makes use of the "SOLPOS.H" library to compute the angular position of the sun in the sky for a given location on Earth and a given moment in time. SOLPOS.H was created by the U.S. Department of Energy National Renewable Energy Laboratory ( http://rredc.nrel.gov/solar/codesandalgorithms/solpos/ ) and released under the public domain.
+The program is written in C++ and makes use of the "SOLPOS.H" library to compute the angular position of the sun in the sky for a given location on Earth and a given moment in time. SOLPOS.H was created by the U.S. Department of Energy National Renewable Energy Laboratory (https://www.nlr.gov/grid/solar-resource/solpos) and released under the public domain.
 
 VOSTOK can use any 3D point cloud (e.g. LIDAR, SfM) as XYZ-locations (with surface normal vector information) for which the incoming sunlight shall be computed (*the computation points*). VOSTOK works by transforming a second input point cloud (*the shadow points*) into a voxel volume with configurable resolution (voxel size). The computation and shadow points can be the same point cloud. The occupied voxels determine the shadow casting over time for each computation point. The voxels are represented as a sparse octree, and incoming sunlight and shadowing effects are simulated by raycasting on the voxel octree geometry. Transmission of voxels is currently not considered. Raycasting is parallelized with OpenMP to make full use of multi-core processors.
 
 The current version of VOSTOK assumes clear sky conditions in the calculation of solar irradiance, cloud coverage is not considered. To account for overcast conditions, a correction of the modelled absolute values computed by VOSTOK needs to be done by using measurements at meteorological stations to derive the ratio between overcast and clear sky values at the specific geographic location (e.g. [Suri & Hofierka 2004](https://doi.org/10.1111/j.1467-9671.2004.00174.x)). This must be done individually for each study area.
 	
-The Linke atmospheric turbidity coefficient, which models the atmospheric absorption and scattering of solar radiation under clear sky, is currently hardcoded and [set to a fixed value of 3](https://github.com/GIScience/vostok/blob/803dcb7200942cc69d755a43d360673eb13290c5/src/IrradianceCalc.cpp#L37). This value is near the annual average for rural-city areas in Europe, i.e. mild climate in the Northern hemisphere (cf. https://grass.osgeo.org/grass77/manuals/r.sun.html). The [factor must be adapted in the source code](https://github.com/GIScience/vostok/blob/803dcb7200942cc69d755a43d360673eb13290c5/src/IrradianceCalc.cpp#L37) for other study areas, see reference literature.
+The Linke atmospheric turbidity coefficient, which models the atmospheric absorption and scattering of solar radiation under clear sky, is currently hardcoded and [set to a fixed value of 3](https://github.com/3dgeo-heidelberg/vostok/blob/main/src/IrradianceCalc.cpp#L37). This value is near the annual average for rural-city areas in Europe, i.e. mild climate in the Northern hemisphere (cf. https://grass.osgeo.org/grass77/manuals/r.sun.html). The [factor must be adapted in the source code](https://github.com/3dgeo-heidelberg/vostok/blob/main/src/IrradianceCalc.cpp#L37) for other study areas, see reference literature.
 
 ## Using VOSTOK
 ### Precompiled 
-Pre-compiled binaries (64 bit) for Windows can be downloaded [here](https://heibox.uni-heidelberg.de/f/f195fdc4629a41d29403/).<br>
+Pre-compiled binaries (64 bit) for Windows can be downloaded [here](https://heibox.uni-heidelberg.de/d/aeb4d46819064a668c04/).<br>
 For faster simulations compiling VOSTOK on your specific system is recommended.
 
 ### Building VOSTOK
@@ -63,7 +63,7 @@ The meaning of each line entry is as follows:
     line 5	Voxel size for shadow voxels [m]
     line 6	Latitude of scene in decimal degrees
     line 7	Longitude of scene in decimal degrees
-    line 8	Time zone (according to SOLPOS timezone: https://www.nrel.gov/grid/solar-resource/solpos.html)
+    line 8	Time zone (according to SOLPOS timezone: https://www.nlr.gov/grid/solar-resource/solpos)
     line 9	Year of calculation
     line 10	First day of calculation
     line 11	Last day of calculation
@@ -91,7 +91,7 @@ Please not the following restrictions regarding the shadow and query point cloud
     79.750000 344.250000 40.520000 -0.196111 -0.040646 0.979739
     80.250000 344.250000 40.956001 -0.187723 -0.375608 0.907568
 
-The threshold on Solar elevation angle as degrees from horizon (line 17) is an additional parameter (SOLPOS variable [elevref](https://www.nrel.gov/grid/solar-resource/solpos.html)), which can be useful if the extent of the shadow point cloud is limited closely to the extent of the computation points. In this case, the sun illuminates from the side (i.e. from a low angle) at the edge of the shadow data and can cause illumination in areas which in reality would be shadowed by their surroundings. The effect occurs for forest plot data, but may be applicable elsewhere, too. If not specified, the parameter value is set below the horizon and thereby disregarded (default value: -99.9).
+The threshold on Solar elevation angle as degrees from horizon (line 17) is an additional parameter (SOLPOS variable [elevref](https://www.nlr.gov/grid/solar-resource/solpos)), which can be useful if the extent of the shadow point cloud is limited closely to the extent of the computation points. In this case, the sun illuminates from the side (i.e. from a low angle) at the edge of the shadow data and can cause illumination in areas which in reality would be shadowed by their surroundings. The effect occurs for forest plot data, but may be applicable elsewhere, too. If not specified, the parameter value is set below the horizon and thereby disregarded (default value: -99.9).
 
 If the .sol file is adjusted and the input files are provided, run VOSTOK via
 
@@ -208,17 +208,17 @@ Foshag, K., Aeschbach, N., Höfle, B., Winkler, R., Siegmund, A. & Aeschbach, W.
 
 Lin, T.-P., Lin, F.-Y., Wu, P.-R., Hämmerle, M., Höfle, B., Bechtold, S., Hwang, R.-L. & Chen, Y.-C. (2017): Multiscale Analysis and Reduction Measures of Urban Carbon Dioxide Budget Based on Building Energy Consumption. Energy and Buildings. Vol. 153, pp. 356-367. DOI: [10.1016/j.enbuild.2017.07.084](https://doi.org/10.1016/j.enbuild.2017.07.084).
 
-Gündra, H., Barron, C., Henrichs, T., Jäger, S., Höfle, B., Marx, S., Peters, R., Reimer, A. & Zipf, A. (2015): [Standortkataster für Lärmschutzanlagen mit Ertragsprognose für potenzielle Photovoltaik-Anwendungen](https://www.geog.uni-heidelberg.de/md/chemgeo/geog/3dgeo/guendra_et_al_2015_bast_v252.pdf). Berichte der Bundesanstalt für Straßenwesen (BASt), Heft V 252, pp. 1-48. ISBN: 978-3-95606-150-9.
+Gündra, H., Barron, C., Henrichs, T., Jäger, S., Höfle, B., Marx, S., Peters, R., Reimer, A. & Zipf, A. (2015): [Standortkataster für Lärmschutzanlagen mit Ertragsprognose für potenzielle Photovoltaik-Anwendungen](https://edocs.tib.eu/files/e01fn15/834391511.pdf). Berichte der Bundesanstalt für Straßenwesen (BASt), Heft V 252, pp. 1-48. ISBN: 978-3-95606-150-9.
 
-Regvat, R., Hämmerle, M., Marx, S., Koenig, K. & Höfle, B. (2014): [3D-punktbasierte Solarpotenzialanalyse für Gebäudefassaden mit freien Geodaten](https://www.geog.uni-heidelberg.de/md/chemgeo/geog/3dgeo/regvat_et_al_2014_agit.pdf). In: Strobl, J., Blaschke, T., Griesebner, G. & Zagel, B. Angewandte Geoinformatik 2014, pp. 196-204. Wichmann.
+Regvat, R., Hämmerle, M., Marx, S., Koenig, K. & Höfle, B. (2014): [3D-punktbasierte Solarpotenzialanalyse für Gebäudefassaden mit freien Geodaten](https://gispoint.de/fileadmin/user_upload/paper_gis_open/AGIT_2014/537543065.pdf). In: Strobl, J., Blaschke, T., Griesebner, G. & Zagel, B. Angewandte Geoinformatik 2014, pp. 196-204. Wichmann.
 
-Höfle, B. (2012): [Nachhaltige Stromerzeugung - Geoinformationen optimieren Solaranlagen](https://www.geog.uni-heidelberg.de/md/chemgeo/geog/3dgeo/hoefle_2012_ruperto_carola.pdf). In: Ruperto Carola Forschungsmagazin. Vol. 1/2012, pp. 44-46.
+Höfle, B. (2012): [Nachhaltige Stromerzeugung - Geoinformationen optimieren Solaranlagen](https://www.uni-heidelberg.de/presse/ruca/2012-1/08kurz.html). In: Ruperto Carola Forschungsmagazin. Vol. 1/2012, pp. 44-46.
 
 Jochem, A., Höfle, B. & Rutzinger, M. (2011): Extraction of Vertical Walls from Mobile Laser Scanning Data for Solar Potential Assessment. Remote Sensing. Vol. 3 (4), pp. 650-667. DOI: [10.3390/rs3030650](https://doi.org/10.3390/rs3030650).
 
 Jochem, A., Höfle, B., Rutzinger, M. & Pfeifer, N. (2009): Automatic roof plane detection and analysis in airborne LIDAR point clouds for solar potential assessment. Sensors. Vol. 9 (7), pp. 5241-5262. DOI: [10.3390/s90705241](https://doi.org/10.3390/s90705241).
 
-Jochem, A., Höfle, B., Hollaus, M. & Rutzinger, M. (2009): [Object detection in airborne LIDAR data for improved solar radiation modeling in urban areas](https://www.geog.uni-heidelberg.de/md/chemgeo/geog/3dgeo/jochem_et_al_iaprs_paris_2009.pdf). In: International Archives of Photogrammetry, Remote Sensing and Spatial Information Sciences. Vol. XXXVIII(Part 3/W8), pp. 1-6.
+Jochem, A., Höfle, B., Hollaus, M. & Rutzinger, M. (2009): [Object detection in airborne LIDAR data for improved solar radiation modeling in urban areas](https://www.isprs.org/proceedings/XXXVIII/3-W8/papers/1_laserscanning09.pdf). In: International Archives of Photogrammetry, Remote Sensing and Spatial Information Sciences. Vol. XXXVIII(Part 3/W8), pp. 1-6.
 
 ## License
-See [LICENSE.md](LICENSE.md).
+See [LICENSE](LICENSE).
